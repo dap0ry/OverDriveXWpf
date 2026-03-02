@@ -1,0 +1,172 @@
+<UserControl x:Class="OverDriveXWpf.Views.MatchmakingView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:OverDriveXWpf.Converters"
+             Background="#0D0D0D">
+
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis"/>
+
+        <Style x:Key="GameCardStyle" TargetType="Border">
+            <Setter Property="Background" Value="#111118"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="BorderThickness" Value="2"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                    <Setter Property="BorderBrush" Value="#E63946"/>
+                </DataTrigger>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Opacity" Value="0.8"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="PremiumButtonStyle" TargetType="Button">
+            <Setter Property="Background" Value="#E63946"/>
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="Padding" Value="20,12"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="25">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="#FF4D5A"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <Grid>
+        <!-- GAME SELECTOR SCREEN -->
+        <Grid Visibility="{Binding ShowGameSelector, Converter={StaticResource BoolToVis}}"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel>
+                <TextBlock Text="ELIGE TUS JUEGOS" Foreground="White" FontSize="28" FontWeight="Black" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                <TextBlock Text="Haz clic en las imágenes para activarlos" Foreground="#888" FontSize="16" HorizontalAlignment="Center" Margin="0,0,0,30"/>
+
+                <ItemsControl ItemsSource="{Binding Games}" Margin="0,0,0,30">
+                    <ItemsControl.ItemsPanel>
+                        <ItemsPanelTemplate>
+                            <WrapPanel Orientation="Horizontal" HorizontalAlignment="Center" ItemWidth="200" ItemHeight="280"/>
+                        </ItemsPanelTemplate>
+                    </ItemsControl.ItemsPanel>
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <Border Style="{StaticResource GameCardStyle}" Margin="10">
+                                <Border.InputBindings>
+                                    <MouseBinding MouseAction="LeftClick" 
+                                                  Command="{Binding DataContext.ToggleGameCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}" 
+                                                  CommandParameter="{Binding}"/>
+                                </Border.InputBindings>
+                                <Grid>
+                                    <Image Source="{Binding ImagePath}" Stretch="UniformToFill">
+                                        <Image.Clip>
+                                            <RectangleGeometry Rect="0,0,200,280" RadiusX="10" RadiusY="10"/>
+                                        </Image.Clip>
+                                    </Image>
+                                    <Border Background="#99000000" VerticalAlignment="Bottom" Padding="10">
+                                        <TextBlock Text="{Binding Name}" Foreground="White" FontWeight="Bold" TextAlignment="Center" TextWrapping="Wrap"/>
+                                    </Border>
+                                    <Grid Visibility="{Binding IsSelected, Converter={StaticResource BoolToVis}}" Background="#66E63946">
+                                        <TextBlock Text="✔" FontSize="40" Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                    </Grid>
+                                </Grid>
+                            </Border>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+
+                <Button Content="BUSCAR PARTIDA" Command="{Binding StartSearchCommand}" Style="{StaticResource PremiumButtonStyle}" HorizontalAlignment="Center" Width="250"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- SEARCHING SCREEN -->
+        <Grid Visibility="{Binding ShowSearching, Converter={StaticResource BoolToVis}}"
+              HorizontalAlignment="Center" VerticalAlignment="Center">
+            <StackPanel>
+                <TextBlock Text="BUSCANDO PARTIDA..." Foreground="#E63946" FontSize="24" FontWeight="Bold" HorizontalAlignment="Center" Margin="0,0,0,20"/>
+                <MediaElement Source="/Images/bridgetLoading.gif" Width="150" Height="150" LoadedBehavior="Play" Stretch="Uniform" HorizontalAlignment="Center" Margin="0,0,0,30"/>
+                <Button Content="CANCELAR" Command="{Binding CancelSearchCommand}" Style="{StaticResource PremiumButtonStyle}" Background="#333" HorizontalAlignment="Center" Width="200"/>
+            </StackPanel>
+        </Grid>
+
+        <!-- VERSUS SCREEN -->
+        <Grid Visibility="{Binding ShowVersus, Converter={StaticResource BoolToVis}}" Background="#050505">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="2*"/>
+                <ColumnDefinition Width="260"/>
+                <ColumnDefinition Width="2*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- ===== Player 1 Column ===== -->
+            <Grid Grid.Column="0" ClipToBounds="True">
+                <Image Source="{Binding CurrentMatch.player_full}"
+                       Stretch="Uniform"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Bottom"
+                       MaxHeight="700"/>
+                <!-- Name: bottom-left of column -->
+                <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Left" Margin="24,0,0,24">
+                    <TextBlock Text="PLAYER 1" Foreground="#888" FontSize="12" FontWeight="Bold"/>
+                    <TextBlock Text="{Binding Username}" Foreground="#E63946" FontSize="26" FontWeight="Black">
+                        <TextBlock.Effect><DropShadowEffect Color="Black" BlurRadius="6" ShadowDepth="2"/></TextBlock.Effect>
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+
+            <!-- ===== Center: VS + Timer ===== -->
+            <StackPanel Grid.Column="1" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <TextBlock Text="VS" Foreground="White" FontSize="80" FontWeight="Black" HorizontalAlignment="Center" Margin="0,0,0,6">
+                    <TextBlock.Effect><DropShadowEffect Color="#E63946" BlurRadius="25" ShadowDepth="0"/></TextBlock.Effect>
+                </TextBlock>
+                <TextBlock Text="{Binding CurrentMatch.game_name}" Foreground="#DDD" FontSize="15" FontWeight="Bold"
+                           HorizontalAlignment="Center" TextWrapping="Wrap" Margin="0,0,0,20"/>
+                <Border Background="#EE111111" CornerRadius="12" Padding="18" BorderBrush="#44FFFFFF" BorderThickness="1">
+                    <StackPanel>
+                        <TextBlock Text="TIEMPO RESTANTE" Foreground="#AAA" FontSize="11" HorizontalAlignment="Center"/>
+                        <TextBlock Text="{Binding TimerText}" Foreground="White" FontSize="32" FontWeight="Bold"
+                                   HorizontalAlignment="Center" Margin="0,4,0,18"/>
+                        <TextBlock Text="¿RESULTADO?" Foreground="#888" FontSize="13" HorizontalAlignment="Center" Margin="0,0,0,10"/>
+                        <Button Content="VICTORIA" Command="{Binding ReportResultCommand}" CommandParameter="win"
+                                Style="{StaticResource PremiumButtonStyle}" Background="#4CAF50" Margin="0,0,0,8" Width="160"/>
+                        <Button Content="DERROTA" Command="{Binding ReportResultCommand}" CommandParameter="loss"
+                                Style="{StaticResource PremiumButtonStyle}" Background="#E63946" Width="160"/>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+
+            <!-- ===== Player 2 Column ===== -->
+            <Grid Grid.Column="2" ClipToBounds="True">
+                <Image Source="{Binding CurrentMatch.opponent_full}"
+                       Stretch="Uniform"
+                       HorizontalAlignment="Center"
+                       VerticalAlignment="Bottom"
+                       MaxHeight="700"
+                       RenderTransformOrigin="0.5,0.5">
+                    <Image.RenderTransform>
+                        <ScaleTransform ScaleX="-1"/>
+                    </Image.RenderTransform>
+                </Image>
+                <!-- Name: bottom-right of column -->
+                <StackPanel VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,24,24">
+                    <TextBlock Text="PLAYER 2" Foreground="#888" FontSize="12" FontWeight="Bold" HorizontalAlignment="Right"/>
+                    <TextBlock Text="{Binding CurrentMatch.opponent_name}" Foreground="#00BFFF" FontSize="26" FontWeight="Black" HorizontalAlignment="Right">
+                        <TextBlock.Effect><DropShadowEffect Color="Black" BlurRadius="6" ShadowDepth="2"/></TextBlock.Effect>
+                    </TextBlock>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Grid>
+</UserControl>

@@ -1,0 +1,200 @@
+<UserControl x:Class="OverDriveXWpf.Views.CharactersView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:converters="clr-namespace:OverDriveXWpf.Converters"
+             xmlns:vm="clr-namespace:OverDriveXWpf.ViewModels"
+             Background="#0D0D0D"
+             x:Name="Root">
+
+    <UserControl.Resources>
+        <converters:BoolToVisibilityConverter x:Key="BoolToVis"/>
+        <converters:InverseBoolToVisibilityConverter x:Key="InvBoolToVis"/>
+        <converters:NullToVisibilityConverter x:Key="NullToVis"/>
+        <converters:NullToCollapsedConverter x:Key="NullToCollapsed"/>
+    </UserControl.Resources>
+
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <!-- Background from active roster -->
+        <Image Grid.RowSpan="2" Stretch="UniformToFill" Opacity="0.12"
+               Source="{Binding ActiveRoster.BgImage}"/>
+        <Rectangle Grid.RowSpan="2">
+            <Rectangle.Fill>
+                <LinearGradientBrush StartPoint="0.5,0" EndPoint="0.5,1">
+                    <GradientStop Color="#000D0D0D" Offset="0.5"/>
+                    <GradientStop Color="#FF0D0D0D" Offset="1.0"/>
+                </LinearGradientBrush>
+            </Rectangle.Fill>
+        </Rectangle>
+
+        <!-- TOP: Header + Game Tabs -->
+        <StackPanel Grid.Row="0" Margin="24,20,24,12">
+            <TextBlock Text="Personajes" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,0,0,16"/>
+
+            <!-- Game tabs using ListBox for selection -->
+            <ListBox x:Name="GameTabsList" Background="Transparent" BorderThickness="0"
+                     ItemsSource="{Binding Rosters}"
+                     SelectedIndex="{Binding SelectedGameIndex, Mode=TwoWay}"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto"
+                     ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <StackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+                <ListBox.ItemContainerStyle>
+                    <Style TargetType="ListBoxItem">
+                        <Setter Property="Template">
+                            <Setter.Value>
+                                <ControlTemplate TargetType="ListBoxItem">
+                                    <Border x:Name="Bd" CornerRadius="20" Background="#222"
+                                            BorderBrush="#444" BorderThickness="1"
+                                            Margin="0,0,8,0" Padding="16,8" Cursor="Hand">
+                                        <TextBlock x:Name="Txt" Text="{Binding GameName}"
+                                                   Foreground="#888" FontSize="13"/>
+                                    </Border>
+                                    <ControlTemplate.Triggers>
+                                        <Trigger Property="IsSelected" Value="True">
+                                            <Setter TargetName="Bd" Property="Background" Value="#E63946"/>
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="#E63946"/>
+                                            <Setter TargetName="Txt" Property="Foreground" Value="White"/>
+                                            <Setter TargetName="Txt" Property="FontWeight" Value="Bold"/>
+                                        </Trigger>
+                                        <Trigger Property="IsMouseOver" Value="True">
+                                            <Setter TargetName="Bd" Property="BorderBrush" Value="#E63946"/>
+                                        </Trigger>
+                                    </ControlTemplate.Triggers>
+                                </ControlTemplate>
+                            </Setter.Value>
+                        </Setter>
+                    </Style>
+                </ListBox.ItemContainerStyle>
+            </ListBox>
+        </StackPanel>
+
+        <!-- BOTTOM: Preview + Character Grid -->
+        <Grid Grid.Row="1" Margin="24,0,24,16">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="300"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Left: Character Preview -->
+            <Grid Grid.Column="0" Margin="0,0,16,0">
+                <Border CornerRadius="16" BorderBrush="#33E63946" BorderThickness="1">
+                    <Border.Background>
+                        <SolidColorBrush Color="#111118" Opacity="0.85"/>
+                    </Border.Background>
+                </Border>
+
+                <Grid ShowGridLines="False">
+                    <!-- Placeholder when no selection -->
+                    <TextBlock Text="← Elige un personaje" Foreground="#555" FontSize="14"
+                               HorizontalAlignment="Center" VerticalAlignment="Center"
+                               Visibility="{Binding SelectedCharacter, Converter={StaticResource NullToCollapsed}}"/>
+
+                    <!-- Character info when selected -->
+                    <Grid Visibility="{Binding SelectedCharacter, Converter={StaticResource NullToVis}}">
+                        <!-- Full art image -->
+                        <Image Source="{Binding SelectedCharacter.Image}" Stretch="Uniform"
+                               VerticalAlignment="Bottom" HorizontalAlignment="Right"
+                               MaxHeight="380" Margin="0,16,0,100"
+                               RenderOptions.BitmapScalingMode="HighQuality"/>
+
+                        <!-- Info row at bottom -->
+                        <StackPanel VerticalAlignment="Bottom" Margin="18,0,18,16">
+                            <TextBlock Text="{Binding ActiveRoster.GameName}" Foreground="#E63946"
+                                       FontSize="10" FontWeight="Bold"/>
+                            <TextBlock Text="{Binding SelectedCharacter.Name}" Foreground="White"
+                                       FontSize="21" FontWeight="Black" TextWrapping="Wrap" Margin="0,2,0,10"/>
+
+                            <!-- Save button -->
+                            <Button Height="42" Cursor="Hand"
+                                    Command="{Binding SaveAvatarCommand}" IsEnabled="{Binding IsNotSaving}"
+                                    Background="#E63946" Foreground="White" BorderThickness="0" FontWeight="Bold">
+                                <Button.Template>
+                                    <ControlTemplate TargetType="Button">
+                                        <Border Background="{TemplateBinding Background}" CornerRadius="10">
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                                <TextBlock Text="USAR AVATAR" VerticalAlignment="Center"
+                                                           Foreground="{TemplateBinding Foreground}" FontWeight="Bold"/>
+                                            </StackPanel>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsEnabled" Value="False">
+                                                <Setter Property="Opacity" Value="0.5"/>
+                                            </Trigger>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter Property="Background" Value="#C1121F"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </Button.Template>
+                            </Button>
+
+                            <!-- Feedback message -->
+                            <TextBlock Text="{Binding FeedbackMessage}" FontSize="11" TextWrapping="Wrap" Margin="0,6,0,0"
+                                       Visibility="{Binding HasFeedback, Converter={StaticResource BoolToVis}}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="#4CAF50"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding FeedbackIsSuccess}" Value="False">
+                                                <Setter Property="Foreground" Value="#E63946"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
+                    </Grid>
+                </Grid>
+            </Grid>
+
+            <!-- Right: Character Icon Grid -->
+            <StackPanel Grid.Column="1">
+                <TextBlock Text="Selecciona un luchador" Foreground="#666" FontSize="13" Margin="0,0,0,10"/>
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <!-- Using ListBox for character selection -->
+                    <ListBox Background="Transparent" BorderThickness="0"
+                             ItemsSource="{Binding ActiveRoster.Chars}"
+                             SelectedItem="{Binding SelectedCharacter, Mode=TwoWay}"
+                             ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListBox.ItemsPanel>
+                            <ItemsPanelTemplate>
+                                <WrapPanel/>
+                            </ItemsPanelTemplate>
+                        </ListBox.ItemsPanel>
+                        <ListBox.ItemContainerStyle>
+                            <Style TargetType="ListBoxItem">
+                                <Setter Property="Template">
+                                    <Setter.Value>
+                                        <ControlTemplate TargetType="ListBoxItem">
+                                            <Border x:Name="Bd" Width="78" Height="78" Margin="5" CornerRadius="10"
+                                                    Background="#111118" BorderBrush="Transparent" BorderThickness="2" Cursor="Hand">
+                                                <Image Source="{Binding Icon}" Stretch="UniformToFill"
+                                                       RenderOptions.BitmapScalingMode="HighQuality"/>
+                                            </Border>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="IsSelected" Value="True">
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#E63946"/>
+                                                </Trigger>
+                                                <Trigger Property="IsMouseOver" Value="True">
+                                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#88E63946"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </Setter.Value>
+                                </Setter>
+                            </Style>
+                        </ListBox.ItemContainerStyle>
+                    </ListBox>
+                </ScrollViewer>
+            </StackPanel>
+        </Grid>
+    </Grid>
+</UserControl>

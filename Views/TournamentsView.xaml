@@ -1,0 +1,27 @@
+<UserControl x:Class="OverDriveXWpf.Views.TournamentsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#0D0D0D">
+    <Grid>
+        <Border Background="#111118" CornerRadius="16" Padding="40"
+                MaxWidth="480" MaxHeight="340"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                BorderBrush="#33E63946" BorderThickness="1">
+            <StackPanel HorizontalAlignment="Center">
+                <TextBlock Text="🏆" FontSize="56" HorizontalAlignment="Center"/>
+                <TextBlock Text="TORNEOS" Foreground="White" FontSize="26" FontWeight="Bold"
+                           HorizontalAlignment="Center" Margin="0,12,0,8"/>
+                <TextBlock Text="Esta función estará disponible en un futuro."
+                           Foreground="#888" FontSize="14" HorizontalAlignment="Center"
+                           TextWrapping="Wrap" TextAlignment="Center" Margin="0,0,0,4"/>
+                <TextBlock Text="Actualmente se encuentra en desarrollo."
+                           Foreground="#666" FontSize="13" HorizontalAlignment="Center"
+                           TextWrapping="Wrap" TextAlignment="Center"/>
+                <Border Background="#1A0508" CornerRadius="8" Padding="14,8" HorizontalAlignment="Center" Margin="0,20,0,0"
+                        BorderBrush="#33E63946" BorderThickness="1">
+                    <TextBlock Text="🚧  Próximamente" Foreground="#E63946" FontSize="13" FontWeight="SemiBold"/>
+                </Border>
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>

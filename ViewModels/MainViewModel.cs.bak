@@ -1,0 +1,98 @@
+using System;
+using System.Threading.Tasks;
+using OverDriveXWpf.Core;
+
+namespace OverDriveXWpf.ViewModels
+{
+    public enum SectionType { Dashboard, Friends, Characters, Stats, Tournaments }
+
+    public class MainViewModel : BaseViewModel
+    {
+        private object? _currentView;
+        private SectionType _currentSection = SectionType.Dashboard;
+
+        public object? CurrentView { get => _currentView; set => SetProperty(ref _currentView, value); }
+        public SectionType CurrentSection { get => _currentSection; set => SetProperty(ref _currentSection, value); }
+
+        public DashboardViewModel DashboardVM { get; } = new();
+        public FriendsViewModel FriendsVM { get; } = new();
+        public StatsViewModel StatsVM { get; } = new();
+        public CharactersViewModel CharactersVM { get; } = new();
+        public TournamentsViewModel TournamentsVM { get; } = new();
+
+        public RelayCommand NavigateDashboardCommand { get; }
+        public RelayCommand NavigateFriendsCommand { get; }
+        public RelayCommand NavigateCharactersCommand { get; }
+        public RelayCommand NavigateStatsCommand { get; }
+        public RelayCommand NavigateTournamentsCommand { get; }
+        public RelayCommand LogoutCommand { get; }
+
+        public event Action? RequestLogout;
+
+        public string Username
+        {
+            get => SessionManager.Username ?? "Survivor";
+            set
+            {
+                // Aunque no hagas nada con el valor recibido (value), 
+                // tener el 'set' vacío evita que WPF lance la excepción.
+                OnPropertyChanged(nameof(Username));
+            }
+        }
+
+        public bool IsDashboard => CurrentSection == SectionType.Dashboard;
+        public bool IsFriends => CurrentSection == SectionType.Friends;
+        public bool IsCharacters => CurrentSection == SectionType.Characters;
+        public bool IsStats => CurrentSection == SectionType.Stats;
+        public bool IsTournaments => CurrentSection == SectionType.Tournaments;
+
+        public MainViewModel()
+        {
+            NavigateDashboardCommand = new RelayCommand(_ => NavigateTo(SectionType.Dashboard));
+            NavigateFriendsCommand = new RelayCommand(_ => NavigateTo(SectionType.Friends));
+            NavigateCharactersCommand = new RelayCommand(_ => NavigateTo(SectionType.Characters));
+            NavigateStatsCommand = new RelayCommand(_ => NavigateTo(SectionType.Stats));
+            NavigateTournamentsCommand = new RelayCommand(_ => NavigateTo(SectionType.Tournaments));
+            LogoutCommand = new RelayCommand(_ =>
+            {
+                SessionManager.ClearSession();
+                RequestLogout?.Invoke();
+            });
+
+            // Start on Dashboard
+            NavigateTo(SectionType.Dashboard);
+        }
+
+        private void NavigateTo(SectionType section)
+        {
+            CurrentSection = section;
+            OnPropertyChanged(nameof(IsDashboard));
+            OnPropertyChanged(nameof(IsFriends));
+            OnPropertyChanged(nameof(IsCharacters));
+            OnPropertyChanged(nameof(IsStats));
+            OnPropertyChanged(nameof(IsTournaments));
+
+            switch (section)
+            {
+                case SectionType.Dashboard:
+                    CurrentView = DashboardVM;
+                    _ = DashboardVM.LoadAsync();
+                    break;
+                case SectionType.Friends:
+                    CurrentView = FriendsVM;
+                    _ = FriendsVM.LoadAsync();
+                    break;
+                case SectionType.Characters:
+                    CurrentView = CharactersVM;
+                    break;
+                case SectionType.Stats:
+                    CurrentView = StatsVM;
+                    _ = StatsVM.LoadAsync();
+                    break;
+                case SectionType.Tournaments:
+                    CurrentView = TournamentsVM;
+                    break;
+            }
+        }
+    }
+}

@@ -1,0 +1,84 @@
+<UserControl x:Class="OverDriveXWpf.Views.CreditsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             Background="#0D0D0D">
+    <Grid>
+        <Border Background="#111118" CornerRadius="16" Padding="48,40"
+                MaxWidth="520"
+                HorizontalAlignment="Center" VerticalAlignment="Center"
+                BorderBrush="#33E63946" BorderThickness="1">
+            <StackPanel HorizontalAlignment="Center">
+
+                <!-- Icon -->
+                <TextBlock Text="✦" FontSize="52" HorizontalAlignment="Center"
+                           Foreground="#E63946"/>
+
+                <!-- Title -->
+                <TextBlock Text="CRÉDITOS" Foreground="White" FontSize="26"
+                           FontWeight="Bold" HorizontalAlignment="Center" Margin="0,14,0,4"/>
+
+                <!-- Divider -->
+                <Rectangle Height="1" Fill="#222233" Margin="0,12,0,20"/>
+
+                <!-- Author block -->
+                <TextBlock Text="Desarrollado por" Foreground="#555" FontSize="12"
+                           HorizontalAlignment="Center" Margin="0,0,0,4"/>
+                <TextBlock Text="Daniel Poza Rivera" Foreground="White" FontSize="22"
+                           FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,28"/>
+
+                <!-- GitHub button -->
+                <Button Click="GitHubButton_Click" Cursor="Hand"
+                        Margin="0,0,0,12">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" Background="#1A0508" CornerRadius="10"
+                                    BorderBrush="#33E63946" BorderThickness="1"
+                                    Padding="22,13">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <TextBlock Text="⌥" FontSize="16" Foreground="#E63946"
+                                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <TextBlock FontSize="14" Foreground="White" VerticalAlignment="Center">
+                                        <Run Text="GitHub — " Foreground="#888"/>
+                                        <Run Text="github.com/dap0ry/overdrive" Foreground="White"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#2A0810"/>
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#66E63946"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <!-- Developer's Backyard button -->
+                <Button Click="BackyardButton_Click" Cursor="Hand">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="Bd" Background="#111" CornerRadius="10"
+                                    BorderBrush="#222233" BorderThickness="1"
+                                    Padding="22,13">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <TextBlock Text="🌐" FontSize="16"
+                                               VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                    <TextBlock FontSize="14" Foreground="White" VerticalAlignment="Center">
+                                        <Run Text="Developer's Backyard" Foreground="White"/>
+                                    </TextBlock>
+                                </StackPanel>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="Bd" Property="Background" Value="#1A1A2A"/>
+                                    <Setter TargetName="Bd" Property="BorderBrush" Value="#444466"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+            </StackPanel>
+        </Border>
+    </Grid>
+</UserControl>
